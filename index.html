@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://*.firebaseio.com https://*.firebasedatabase.app; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<title>Was kochen wir</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kochen"><meta name="theme-color" content="#ffcb3d">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" sizes="192x192" href="icon-192.png">
+<style>
+@font-face{font-family:Gabarito;src:url(gabarito.woff2) format("woff2");font-weight:400 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#210d1d);--ink:light-dark(#35102d,#fff1d6);--soft:light-dark(#73586d,#cbb0c0);--line:light-dark(#eadfe7,#4b2a43);--pasta:light-dark(#ffcb3d,#5c1a2b);--red:light-dark(#d02c1a,#ff6a4d);--onred:light-dark(#fff,#2a0b10);--fill:light-dark(#fff3cf,#38182f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Gabarito,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+h1{font-size:19px;font-weight:600}h2{font-size:clamp(32px,8vw,48px);line-height:1.05;font-weight:800;overflow-wrap:anywhere}h3{font-size:22px;line-height:1.2;font-weight:800}
+button,input,select{font:inherit;color:inherit;min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:8px 14px}
+button{cursor:pointer;font-weight:600}input,select{width:100%}
+.go{background:var(--red);border-color:var(--red);color:var(--onred)}
+.plain{background:none;border-color:transparent;text-decoration:underline;text-underline-offset:3px;padding-inline:8px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.w{max-width:760px;margin:auto;padding-inline:18px}.soft{color:var(--soft)}[hidden]{display:none!important}
+section.w{padding-block:26px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}label{display:grid;gap:4px;font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:var(--pasta);overflow:hidden}
+header .w{padding-top:16px}header .top{padding-bottom:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top button{background:none;border-color:currentColor}
+#hero{min-height:200px;padding-block:22px 20px;display:grid;gap:12px;align-content:center}
+#hero p{max-width:52ch}
+.sum{font-weight:600}
+.opts{display:grid;gap:8px}.opts button{text-align:left;font-size:20px;font-weight:800;border-color:var(--ink)}
+.pan{display:block;width:100%;max-width:560px;margin:0 auto -6px}
+.steam path{animation:s 4s ease-in-out infinite alternate}.steam path:nth-child(2){animation-delay:-2s}
+@keyframes s{to{transform:translateY(-8px);opacity:.35}}
+.coin{width:112px;height:112px;position:relative;transform-style:preserve-3d;margin:6px auto}
+.coin.spin{animation:flip 1.5s cubic-bezier(.2,.6,.3,1)}
+.coin i{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;text-align:center;font:800 19px/1 Gabarito,sans-serif;background:#f6b21b;color:#35102d;border:7px double #35102d;backface-visibility:hidden}
+@keyframes flip{from{transform:translateY(0) rotateX(1800deg)}45%{transform:translateY(-70px) rotateX(700deg)}to{transform:none}}
+</style>
+<header>
+ <div class="w top"><h1>Was kochen wir?</h1><button id="who" type="button" hidden></button></div>
+ <div class="w" id="hero" aria-live="polite"><p>Lade eure Gerichte …</p></div>
+ <svg class="pan" id="pan" viewBox="0 0 560 170" aria-hidden="true">
+  <g class="steam" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".75"><path d="M190 48c-16-14 14-22 0-40"/><path d="M280 44c-16-14 14-22 0-38"/><path d="M370 48c-16-14 14-22 0-40"/></g>
+  <path d="M78 88c30-34 62-14 92-26s54-6 86-4 60-10 92 2 66-6 92 8 34 10 42 22v14H78z" fill="#f39a1f"/>
+  <path d="M92 86c30-22 56-8 84-18s52-2 82-2 58-8 88 2 60-2 84 8 30 6 38 14v4H92z" fill="#ffdf7d"/>
+  <g fill="#b9451a"><ellipse cx="160" cy="80" rx="17" ry="5"/><ellipse cx="292" cy="73" rx="22" ry="5"/><ellipse cx="408" cy="82" rx="15" ry="5"/></g>
+  <path d="M226 76c4-20 22-22 34-16-4 14-18 20-34 16zM342 78c-2-16-18-20-30-16 4 12 16 18 30 16z" fill="#2f7a3a"/>
+  <path d="M40 90h480c10 0 14 6 14 13s-5 13-14 13h-22l-14 54H76L62 116H40c-9 0-14-6-14-13s4-13 14-13z" fill="#d02c1a"/>
+  <path d="M62 116h436l-4 14H66z" fill="#9d1b16"/><path d="M44 96h470" stroke="#ff8a6e" stroke-width="5" stroke-linecap="round"/>
+  <path d="M104 142l5 28" stroke="#ff8a6e" stroke-width="7" stroke-linecap="round"/>
+ </svg>
+</header>
+
+<style>#conn ol{margin:0;padding-left:22px;display:grid;gap:14px}#conn pre{background:var(--fill);border-radius:12px;padding:12px;font-size:13px;overflow-x:auto;margin:8px 0}#conn form{display:grid;gap:12px;margin-top:18px}#conn a{color:inherit}#cerr{font-weight:600;color:var(--red)}</style>
+<section class="w" id="conn" hidden>
+ <h3>Einmalig einrichten</h3><p class="soft" style="margin:4px 0 16px">Das macht nur einer von euch. Hast du schon einen Einladungslink bekommen? Dann öffne einfach den, hier musst du nichts tun.</p>
+ <ol>
+  <li>Öffne <a href="https://console.firebase.google.com" target="_blank" rel="noopener">console.firebase.google.com</a>, melde dich mit deinem Google-Konto an und erstelle ein Projekt. Google Analytics brauchst du nicht.</li>
+  <li>Öffne im Menü die <b>Realtime Database</b> (nicht Firestore) und erstelle eine Datenbank. Wähle als Standort Belgien und dann den <b>gesperrten Modus</b>.</li>
+  <li>Öffne den Tab <b>Regeln</b>, ersetze alles durch diesen Text und tippe auf Veröffentlichen:<pre id="rules"></pre><button type="button" id="crules">Regeln kopieren</button></li>
+  <li>Kopiere im Tab <b>Daten</b> die Adresse, die mit https:// anfängt, und füge sie hier ein:</li>
+ </ol>
+ <form id="fconn"><label>Adresse der Datenbank<input id="dburl" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://….firebasedatabase.app"></label><p id="cerr" role="alert" hidden></p><button class="go">Verbinden</button></form>
+</section>
+
+<section class="w" id="setup" hidden><form id="fset" style="display:grid;gap:14px">
+ <h3>Wer isst mit?</h3>
+ <label>Person 1<input id="na" maxlength="20" autocomplete="off" required></label>
+ <label>Person 2<input id="nb" maxlength="20" autocomplete="off" required></label>
+ <label>Wie lange soll ein Gericht nach dem Kochen Abzug bekommen?<select id="pause"><option value="7">7 Tage</option><option value="14" selected>14 Tage</option><option value="21">21 Tage</option><option value="30">30 Tage</option></select></label>
+ <div class="row"><button class="go">Speichern</button><button type="button" id="setx" class="plain" hidden>Abbrechen</button></div>
+</form></section>
+
+<section class="w" id="pick" hidden><h3>Wer bist du?</h3><p class="soft">Damit deine Lust bei dir landet. Oben rechts könnt ihr jederzeit wechseln.</p><div class="row" id="pickb" style="margin-top:12px"></div></section>
+
+<style>
+.rank li{padding:12px 0;border-bottom:2px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}
+.rank b{font-size:18px;overflow-wrap:anywhere}.rank .n{font-weight:800;font-size:22px}
+.bar{grid-column:1/-1;height:10px;border-radius:5px;background:var(--fill);overflow:hidden}.bar i{display:block;height:100%;background:var(--red);border-radius:5px}
+.rank small{grid-column:1/-1;font-size:14px;color:var(--soft)}
+</style>
+<section class="w" id="t-heute" hidden><h3>Rangliste</h3><p class="soft">Lust von euch beiden zusammen, minus Abzug, wenn es das erst kürzlich gab.</p><ul class="rank" id="rank"></ul></section>
+
+<style>
+#fadd{display:flex;gap:8px;margin:14px 0 6px}#fadd button{flex:none}
+.d{padding:14px 0;border-bottom:2px solid var(--line)}
+.d>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:8px}.d b{font-size:19px;line-height:1.2;overflow-wrap:anywhere}
+.heat{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:6px 0}
+.heat button{padding:0;font-weight:800;background:var(--fill);border-color:transparent}
+.heat .on{background:var(--red);color:var(--onred)}.heat .no{background:var(--ink);color:var(--bg)}
+.d p{font-size:14px;color:var(--soft)}
+</style>
+<section class="w" id="t-lust" hidden><h3 id="lh"></h3><p class="soft">0 heißt: auf keinen Fall, dann wird es nicht vorgeschlagen. 5 heißt: unbedingt.</p>
+ <form id="fadd"><input id="dn" maxlength="60" placeholder="Neues Gericht" aria-label="Neues Gericht" autocomplete="off"><button class="go">Hinzufügen</button></form>
+ <ul id="dishes"></ul><button id="clear" class="plain" type="button">Meine Angaben leeren</button></section>
+
+<style>#fmeal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}#fmeal button{grid-column:1/-1}
+#meals li{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:2px solid var(--line);padding:6px 0}#meals b{overflow-wrap:anywhere}</style>
+<section class="w" id="t-verlauf" hidden><h3>Was gab es zuletzt?</h3>
+ <form id="fmeal"><label>Gericht<select id="md" required></select></label><label>Datum (leer = heute)<input id="mt" type="date"></label><button class="go">Als gekocht eintragen</button></form>
+ <ul id="meals"></ul><button id="edit" class="plain" type="button">Namen und Abzug ändern</button>
+ <div style="margin-top:22px;background:var(--fill);border-radius:16px;padding:18px;display:grid;gap:10px"><h3>Mitbewohner einladen</h3><p>Schick ihm den Link. Er braucht kein Konto. Wer den Link hat, kann alles sehen und ändern.</p><div class="row"><button type="button" class="go" id="inv">Link teilen</button></div></div></section>
+
+<style>
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:2px solid var(--line);padding:8px max(12px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom))}
+nav div{max-width:560px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+nav button{border-color:transparent;background:none}nav [aria-current=page]{background:var(--ink);color:var(--bg)}
+#toast{position:fixed;inset:auto 12px 86px;max-width:520px;margin:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:54px}
+#toast button{background:none;border-color:currentColor;flex:none}
+dialog{background:var(--bg);color:var(--ink);border:0;border-radius:18px;padding:22px;width:min(92vw,420px)}dialog::backdrop{background:#210d1dbb}dialog form{display:grid;gap:14px}
+</style>
+<nav id="nav" hidden><div><button type="button" data-tab="heute">Heute</button><button type="button" data-tab="lust">Lust</button><button type="button" data-tab="verlauf">Gekocht</button></div></nav>
+<div id="toast" role="status" hidden><span></span><button type="button">Rückgängig</button></div>
+<dialog id="dlg"><form id="fedit"><h3>Gericht bearbeiten</h3><label>Name<input id="en" maxlength="60" required autocomplete="off"></label><div class="row"><button class="go">Speichern</button><button type="button" id="edel">Löschen</button><button type="button" id="ex" class="plain">Abbrechen</button></div></form></dialog>
+
+<script src="store.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const S={dishes:[],ratings:{},meals:[],names:null,pick:null},got={},MAXP=6;
+let db=null,who=null,tab='heute',editing=null,setupOpen=false,ready=false,spin=false,msg='',undo=null,tt,busy=false,setDirty=false;
+try{who=localStorage.getItem('kochen-who')}catch(e){}
+const day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const ago=s=>{const[y,m,d]=String(s).split('-').map(Number),n=new Date();return Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(y,m-1,d))/864e5)};
+const agoT=n=>n<=0?'heute':n===1?'gestern':`vor ${n} Tagen`;
+const nm=w=>S.names?.[w]||(w==='a'?'Person 1':'Person 2'),rate=(id,w)=>S.ratings[id+'_'+w],pts=n=>n===1?'1 Punkt':n+' Punkte';
+
+function calc(){
+ const pause=S.names?.pause||14,rows=S.dishes.map(d=>{
+  const a=rate(d.id,'a'),b=rate(d.id,'b'),ms=S.meals.filter(m=>m.dish===d.id).map(m=>ago(m.date)),last=ms.length?Math.max(0,Math.min(...ms)):null;
+  const pen=last===null||last>=pause?0:Math.ceil(MAXP*(1-last/pause));
+  const full=a!=null&&b!=null,veto=a===0||b===0;
+  return{...d,a,b,last,pen,full,veto,score:full&&!veto?a+b-pen:null}});
+ const ok=rows.filter(r=>r.score!==null).sort((x,y)=>y.score-x.score||x.name.localeCompare(y.name,'de'));
+ const top=ok.filter(r=>r.score===ok[0].score),key=top.map(r=>r.id).sort().join(',')+'|'+(ok[0]?.score??'')+'|'+day();
+ return{rows,ok,top,key}}
+const why=r=>`${esc(nm('a'))} ${r.a??'?'} + ${esc(nm('b'))} ${r.b??'?'}${r.pen?` − ${r.pen} (${agoT(r.last)} gekocht)`:''}`;
+
+function put(el,h){if(el._h===h)return;const f=document.activeElement?.dataset?.k;el._h=h;el.innerHTML=h;if(f)el.querySelector(`[data-k="${CSS.escape(f)}"]`)?.focus()}
+function render(){
+ const setup=ready&&(!S.names||setupOpen),ask=ready&&!setup&&who!=='a'&&who!=='b',app=ready&&!setup&&!ask;
+ $('setup').hidden=!setup;$('setx').hidden=!S.names;$('pick').hidden=!ask;$('nav').hidden=!app;
+ $('hero').hidden=app&&tab!=='heute';$('pan').style.display=app&&tab!=='heute'?'none':'';
+ for(const t of['heute','lust','verlauf'])$('t-'+t).hidden=!app||tab!==t;
+ document.querySelectorAll('[data-tab]').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ $('who').hidden=!app;$('who').textContent='Du bist '+nm(who);
+ if(!ready){put($('hero'),`<p>${esc(msg||'Lade eure Gerichte …')}</p>`);return}
+ if(setup){put($('hero'),'<h2>Schluss mit „Was essen wir?“</h2><p>Tragt eure Namen ein, dann geht es los.</p>');return}
+ if(ask){put($('hero'),`<h2>Hallo ${esc(nm('a'))} und ${esc(nm('b'))}</h2>`);put($('pickb'),['a','b'].map(w=>`<button class="go" type="button" data-who="${w}">${esc(nm(w))}</button>`).join(''));return}
+ const c=calc();if(!spin)hero(c);
+ put($('rank'),c.rows.length?[...c.ok,...c.rows.filter(r=>r.score===null)].map(r=>`<li><b>${esc(r.name)}</b><span class="n">${r.score??'–'}</span>${r.score!==null?`<div class="bar"><i style="width:${Math.max(0,r.score)*10}%"></i></div>`:''}<small>${r.veto?'Raus: '+['a','b'].filter(w=>r[w]===0).map(w=>esc(nm(w))).join(' und ')+' will das gerade nicht':!r.full?'Es fehlt noch: '+['a','b'].filter(w=>r[w]==null).map(w=>esc(nm(w))).join(' und '):why(r)}</small></li>`).join(''):'<li>Noch keine Gerichte.</li>');
+ $('lh').textContent='Worauf hast du Lust, '+nm(who)+'?';
+ const o=who==='a'?'b':'a';
+ put($('dishes'),c.rows.length?[...c.rows].sort((x,y)=>x.name.localeCompare(y.name,'de')).map(r=>`<li class="d"><div><b>${esc(r.name)}</b><button type="button" class="plain" data-edit="${esc(r.id)}" data-k="e${esc(r.id)}" aria-label="${esc(r.name)} bearbeiten">Bearbeiten</button></div><div class="heat" role="group" aria-label="Deine Lust auf ${esc(r.name)}">${[0,1,2,3,4,5].map(v=>`<button type="button" data-r="${esc(r.id)}" data-v="${v}" data-k="${esc(r.id)}-${v}" aria-pressed="${r[who]===v}" class="${r[who]===0&&v===0?'no':r[who]>0&&v>0&&v<=r[who]?'on':''}">${v}</button>`).join('')}</div><p>${esc(nm(o))}: ${r[o]??'noch nichts angegeben'}. ${r.last===null?'Noch nicht gekocht.':'Zuletzt '+agoT(r.last)+'.'}</p></li>`).join(''):'<li class="d">Noch keine Gerichte. Tragt oben euer erstes ein.</li>');
+ $('clear').hidden=!S.dishes.some(d=>rate(d.id,who)!=null);
+ const cur=$('md').value;put($('md'),'<option value="">Auswählen</option>'+[...S.dishes].sort((x,y)=>x.name.localeCompare(y.name,'de')).map(d=>`<option value="${esc(d.id)}">${esc(d.name)}</option>`).join(''));if(S.dishes.some(d=>d.id===cur))$('md').value=cur;
+ $('mt').max=day();
+ put($('meals'),S.meals.length?S.meals.map(m=>{const[y,mo,d]=String(m.date).split('-').map(Number);return`<li><span><b>${esc(S.dishes.find(x=>x.id===m.dish)?.name||m.name)}</b><br><span class="soft">${new Date(y,mo-1,d).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'long'})}, ${agoT(ago(m.date))}</span></span><button type="button" class="plain" data-md="${esc(m.id)}" aria-label="Eintrag löschen">Löschen</button></li>`}).join(''):'<li>Noch nichts eingetragen.</li>');
+}
+function hero(c){
+ const H=$('hero'),miss=c.rows.filter(r=>r[who]==null).length,om=c.rows.filter(r=>r[who==='a'?'b':'a']==null).length;
+ const note=miss?`Bei ${miss} ${miss===1?'Gericht':'Gerichten'} fehlt noch deine Angabe.`:om?`${esc(nm(who==='a'?'b':'a'))} fehlt noch bei ${om} ${om===1?'Gericht':'Gerichten'}.`:'';
+ const n=note?`<p>${note}</p>`:'',lust='<div class="row"><button type="button" class="go" data-tab2="lust">Lust angeben</button></div>';
+ if(!c.rows.length)return put(H,'<h2>Was mögt ihr?</h2><p>Tragt ein paar Gerichte ein und sagt, wie viel Lust ihr darauf habt.</p><div class="row"><button type="button" class="go" data-tab2="lust">Gerichte eintragen</button></div>');
+ if(!c.ok.length)return put(H,c.rows.every(r=>r.veto)?'<h2>Alles raus</h2><p>Bei jedem Gericht steht mindestens eine 0. Gebt eins frei oder tragt etwas Neues ein.</p>'+lust:`<h2>Fast so weit</h2><p>Ein Vorschlag kommt, sobald ihr beide dasselbe Gericht bewertet habt. ${note}</p>${lust}`);
+ const p=S.pick&&S.pick.key===c.key&&c.top.find(r=>r.id===S.pick.id);
+ if(c.top.length===1||p){const r=p||c.top[0];
+  return put(H,`${p&&S.pick.via==='coin'?'<div class="coin"><i>Münze<br>sagt</i></div>':''}<p class="sum">${p?(S.pick.via==='coin'?'Die Münze hat entschieden':'Ihr habt euch entschieden'):'Als Nächstes gibt es'}</p><h2>${esc(r.name)}</h2><p>${pts(r.score)}: ${why(r)}</p>${n}<div class="row"><button type="button" class="go" data-cook="${esc(r.id)}">Heute gekocht</button>${p?'<button type="button" class="plain" data-unpick>Neu entscheiden</button>':''}</div>`)}
+ put(H,`<h2>Gleichstand</h2><p>${c.top.length} Gerichte haben je ${pts(c.top[0].score)}. Tippt eins an oder werft eine Münze.</p><div class="opts">${c.top.map(r=>`<button type="button" data-pick="${esc(r.id)}">${esc(r.name)}</button>`).join('')}</div>${n}<div class="row"><button type="button" class="go" data-coin>Münze werfen</button></div>`)}
+
+function toast(t,u){undo=u||null;$('toast').firstElementChild.textContent=t;$('toast').lastElementChild.hidden=!u;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,u?8000:5000)}
+const q={};
+function run(path,f){const p=(q[path]||Promise.resolve()).then(()=>f(db.doc(path)));q[path]=p.catch(()=>{});return p}
+const set=(p,d)=>run(p,r=>r.set(d)),del=p=>run(p,r=>r.delete());
+async function save(f,ok,u){try{await f();if(ok)toast(ok,u);return true}catch(e){toast(e?.code==='regeln'||e?.code==='netz'?'Nicht gespeichert. '+(e.code==='netz'?'Prüf deine Internetverbindung.':texts.regeln):'Speichern hat nicht geklappt. Versuch es gleich noch einmal.');return false}}
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+async function cook(id,date){
+ if(busy)return;busy=true;const d=S.dishes.find(x=>x.id===id),m='meals/'+nid(),old=S.pick;
+ if(d&&await save(async()=>{await set(m,{dish:id,name:d.name,date,at:Date.now()});if(old)await del('state/pick')},`${d.name} ist eingetragen. Guten Appetit!`,()=>del(m)))scrollTo(0,0);
+ busy=false}
+async function coin(){
+ if(busy||spin)return;busy=true;const c=calc(),r=c.top[crypto.getRandomValues(new Uint32Array(1))[0]%c.top.length];
+ spin=true;const ok=await save(()=>set('state/pick',{id:r.id,key:c.key,via:'coin'}));
+ if(ok){put($('hero'),'<div class="coin spin"><i>?</i></div><p class="sum" style="text-align:center">Die Münze fliegt …</p>');
+ await new Promise(f=>setTimeout(f,matchMedia('(prefers-reduced-motion:reduce)').matches?200:1500))}
+ spin=false;busy=false;render()}
+const go=t=>{tab=t;render();scrollTo(0,0)};
+function names(){if(S.names&&!setDirty){$('na').value=S.names.a;$('nb').value=S.names.b;$('pause').value=S.names.pause||14}}
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.tab||d.tab2)go(d.tab||d.tab2);
+ else if(d.who){who=d.who;try{localStorage.setItem('kochen-who',who)}catch(x){}go('lust')}
+ else if(b.id==='who'){who=null;render();scrollTo(0,0)}
+ else if(d.r){const p=d.r+'_'+who,v=+d.v;if(S.ratings[p]!==v)save(()=>set('ratings/'+p,{dish:d.r,who,v}))}
+ else if(d.cook)cook(d.cook,day());
+ else if(d.pick)save(()=>set('state/pick',{id:d.pick,key:calc().key,via:'wahl'}));
+ else if('unpick'in d)save(()=>del('state/pick'));
+ else if('coin'in d)coin();
+ else if(d.md){const m=S.meals.find(x=>x.id===d.md);if(m){const{id,...r}=m;save(()=>del('meals/'+id),'Eintrag gelöscht.',()=>set('meals/'+id,r))}}
+ else if(d.edit){editing=d.edit;$('en').value=S.dishes.find(x=>x.id===editing)?.name||'';$('dlg').showModal()}
+ else if(b.id==='ex')$('dlg').close();
+ else if(b.id==='edel'){const x=S.dishes.find(y=>y.id===editing);$('dlg').close();if(!x)return;const{id,...r}=x,rs=['a','b'].filter(w=>rate(id,w)!=null).map(w=>[id+'_'+w,{dish:id,who:w,v:rate(id,w)}]);
+  save(async()=>{await del('dishes/'+id);for(const[k]of rs)await del('ratings/'+k)},x.name+' gelöscht.',async()=>{await set('dishes/'+id,r);for(const[k,v]of rs)await set('ratings/'+k,v)})}
+ else if(b.id==='clear'){const w=who,rs=S.dishes.filter(x=>rate(x.id,w)!=null).map(x=>[x.id+'_'+w,{dish:x.id,who:w,v:rate(x.id,w)}]);
+  save(()=>Promise.all(rs.map(([k])=>del('ratings/'+k))),'Deine Angaben sind geleert.',()=>Promise.all(rs.map(([k,v])=>set('ratings/'+k,v))))}
+ else if(b.id==='edit'){setupOpen=true;setDirty=false;names();render();scrollTo(0,0)}
+ else if(b.id==='setx'){setupOpen=false;setDirty=false;render()}
+ else if(b.parentElement.id==='toast'){const u=undo;$('toast').hidden=true;if(u)save(u)}
+});
+$('fset').addEventListener('input',()=>setDirty=true);
+$('fset').onsubmit=async e=>{e.preventDefault();const a=$('na').value.trim(),b=$('nb').value.trim();if(!a||!b)return toast('Bitte beide Namen eintragen.');
+ if(await save(()=>set('state/names',{a,b,pause:+$('pause').value}))){setupOpen=false;setDirty=false;render();scrollTo(0,0)}};
+$('fadd').onsubmit=async e=>{e.preventDefault();const n=$('dn').value.trim();if(!n)return;if(S.dishes.some(d=>d.name.toLowerCase()===n.toLowerCase()))return toast(n+' steht schon auf der Liste.');
+ $('dn').value='';if(!await save(()=>set('dishes/'+nid(),{name:n}),n+' ist auf der Liste.')&&!$('dn').value)$('dn').value=n};
+$('fmeal').onsubmit=e=>{e.preventDefault();const t=$('mt').value||day();if(t>day())return toast('Das Datum liegt in der Zukunft.');cook($('md').value,t);$('fmeal').reset()};
+$('fedit').onsubmit=e=>{e.preventDefault();const n=$('en').value.trim(),id=editing;if(!n)return;if(S.dishes.some(d=>d.id!==id&&d.name.toLowerCase()===n.toLowerCase()))return toast(n+' steht schon auf der Liste.');$('dlg').close();save(()=>run('dishes/'+id,r=>r.update({name:n})))};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+
+const texts={regeln:'Die Datenbank lehnt den Zugriff ab. Prüf, ob die Regeln veröffentlicht sind und zum Link passen.',adresse:'Die Datenbank ist nicht erreichbar. Prüf die Adresse und deine Verbindung.',netz:'Keine Internetverbindung. Es geht von selbst weiter, sobald du wieder online bist.'};
+let cfg=null;
+const link=()=>location.origin+location.pathname+'#'+cfg.host+'/'+cfg.code;
+async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){toast('Kopieren ging nicht. Markier den Text und kopier ihn von Hand.')}}
+function connectScreen(){
+ let code;try{code=localStorage.getItem('kochen-code')}catch(e){}
+ if(!code){code=Store.newCode();try{localStorage.setItem('kochen-code',code)}catch(e){}}
+ put($('hero'),'<h2>Schluss mit „Was essen wir?“</h2><p>Erst braucht die App einen kleinen Speicher, den ihr euch teilt. Das dauert ein paar Minuten.</p>');
+ $('conn').hidden=false;$('rules').textContent=Store.rules(code);
+ $('crules').onclick=()=>copy(Store.rules(code),'Regeln kopiert.');
+ $('fconn').onsubmit=async e=>{e.preventDefault();const err=t=>{$('cerr').textContent=t;$('cerr').hidden=!t};
+  const host=Store.parseHost($('dburl').value);if(!host)return err('Das ist keine Firebase-Adresse. Sie endet auf firebasedatabase.app oder firebaseio.com.');
+  err('');const b=$('fconn').querySelector('button');b.disabled=true;b.textContent='Verbinde …';const r=await Store.check({host,code});b.disabled=false;b.textContent='Verbinden';
+  if(r!=='ok')return err(texts[r]);
+  $('conn').hidden=true;cfg={host,code};history.replaceState(null,'','#'+host+'/'+code);start()};
+}
+$('inv').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'Was kochen wir?',url:link()})}catch(e){if(e.name!=='AbortError')copy(link(),'Link kopiert.')}}else copy(link(),'Link kopiert.')};
+function start(){
+ try{localStorage.setItem('kochen-link',cfg.host+'/'+cfg.code)}catch(e){}
+ let state='';
+ render();
+ const timer=setTimeout(()=>{if(!ready&&!msg){msg='Das dauert länger als sonst. Prüf deine Verbindung.';render()}},10000);
+ db=Store.open(cfg,s=>{if(s===state)return;state=s;msg=s==='ok'?'':texts[s];if(s!=='ok'){clearTimeout(timer);ready?toast(msg):render()}});
+ const need=['dishes','ratings','meals','names','pick'];
+ const sub=(k,ref,f)=>ref.onSnapshot(s=>{f(s);if(!s.metadata.fromCache)got[k]=1;if(need.every(x=>got[x])){clearTimeout(timer);ready=true}if(k==='names')names();render()});
+ const all=s=>s.docs.map(d=>({...d.data(),id:d.id}));
+ sub('dishes',db.collection('dishes'),s=>S.dishes=all(s).map(d=>({...d,name:String(d.name||'')})));
+ sub('ratings',db.collection('ratings'),s=>S.ratings=Object.fromEntries(s.docs.map(d=>[d.id,Number(d.data().v)])));
+ sub('meals',db.collection('meals').orderBy('date','desc').limit(200),s=>S.meals=all(s));
+ sub('names',db.doc('state/names'),s=>S.names=s.exists?s.data():null);
+ sub('pick',db.doc('state/pick'),s=>S.pick=s.exists?s.data():null);
+}
+cfg=Store.parseHash(location.hash);
+if(!cfg)try{cfg=Store.parseHash(localStorage.getItem('kochen-link')||'');if(cfg)history.replaceState(null,'','#'+cfg.host+'/'+cfg.code)}catch(e){}
+addEventListener('hashchange',()=>{if(Store.parseHash(location.hash))location.reload()});
+cfg?start():connectScreen();
+}
+</script></body></html>
