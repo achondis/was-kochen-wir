@@ -83,18 +83,18 @@ header .w{padding-top:16px}header .top{padding-bottom:14px}
 .bar{grid-column:1/-1;height:10px;border-radius:5px;background:var(--fill);overflow:hidden}.bar i{display:block;height:100%;background:var(--red);border-radius:5px}
 .rank small{grid-column:1/-1;font-size:14px;color:var(--soft)}
 </style>
-<section class="w" id="t-heute" hidden><h3>Rangliste</h3><p class="soft">Lust von euch beiden zusammen, minus Abzug für die letzten 3 Gerichte (6, 4 und 2 Punkte).</p><ul class="rank" id="rank"></ul></section>
+<section class="w" id="t-heute" hidden><h3>Rangliste</h3><p class="soft">Lust von euch beiden zusammen, minus Abzug für die letzten 3 Gerichte (4, 2 und 1 Punkt).</p><ul class="rank" id="rank"></ul></section>
 
 <style>
 #fadd{display:flex;gap:8px;margin:14px 0 6px}#fadd button{flex:none}
 .d{padding:14px 0;border-bottom:2px solid var(--line)}
 .d>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:8px}.d b{font-size:19px;line-height:1.2;overflow-wrap:anywhere}
-.heat{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:6px 0}
+.heat{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin:6px 0}
 .heat button{padding:0;font-weight:800;background:var(--fill);border-color:transparent}
 .heat .on{background:var(--red);color:var(--onred)}.heat .no{background:var(--ink);color:var(--bg)}
 .d p{font-size:14px;color:var(--soft)}
 </style>
-<section class="w" id="t-lust" hidden><h3 id="lh"></h3><p class="soft">0 heißt: auf keinen Fall, dann wird es nicht vorgeschlagen. 5 heißt: unbedingt.</p>
+<section class="w" id="t-lust" hidden><h3 id="lh"></h3><p class="soft">0 heißt: auf keinen Fall, dann wird es nicht vorgeschlagen. 8 heißt: unbedingt.</p>
  <form id="fadd"><input id="dn" maxlength="60" placeholder="Neues Gericht" aria-label="Neues Gericht" autocomplete="off"><button class="go">Hinzufügen</button></form>
  <ul id="dishes"></ul><button id="clear" class="plain" type="button">Meine Angaben leeren</button></section>
 
@@ -125,11 +125,13 @@ const S={dishes:[],ratings:{},meals:[],names:null,pick:null},got={};
 let db=null,who=null,tab='heute',editing=null,setupOpen=false,ready=false,spin=false,msg='',undo=null,tt,busy=false,setDirty=false;
 try{who=localStorage.getItem('kochen-who')}catch(e){}
 const day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const PEN=[6,4,2],POS=['zuletzt gekocht','vorletztes Gericht','vorvorletztes Gericht'];
+const PEN=[4,2,1],POS=['zuletzt gekocht','vorletztes Gericht','vorvorletztes Gericht'];
 const nm=w=>S.names?.[w]||(w==='a'?'Person 1':'Person 2'),rate=(id,w)=>S.ratings[id+'_'+w],pts=n=>n===1?'1 Punkt':n+' Punkte';
 
 // Die letzten 3 verschiedenen Gerichte, neuestes zuerst
 const recent=()=>S.meals.filter((m,i)=>S.meals.findIndex(x=>x.dish===m.dish)===i).slice(0,3);
+// Bewertungen ohne max stammen noch von der alten Skala 0 bis 5
+const points=d=>d.max===8?Number(d.v):Math.round(Number(d.v)*8/5);
 function calc(){
  const rec=recent(),rows=S.dishes.map(d=>{
   const a=rate(d.id,'a'),b=rate(d.id,'b'),last=rec.findIndex(m=>m.dish===d.id),pen=PEN[last]||0;
@@ -152,13 +154,13 @@ function render(){
  if(setup){put($('hero'),'<h2>Schluss mit „Was essen wir?“</h2><p>Tragt eure Namen ein, dann geht es los.</p>');return}
  if(ask){put($('hero'),`<h2>Hallo ${esc(nm('a'))} und ${esc(nm('b'))}</h2>`);put($('pickb'),['a','b'].map(w=>`<button class="go" type="button" data-who="${w}">${esc(nm(w))}</button>`).join(''));return}
  const c=calc();if(!spin)hero(c);
- put($('rank'),c.rows.length?[...c.ok,...c.rows.filter(r=>r.score===null)].map(r=>`<li><b>${esc(r.name)}</b><span class="n">${r.score??'–'}</span>${r.score!==null?`<div class="bar"><i style="width:${Math.max(0,r.score)*10}%"></i></div>`:''}<small>${r.veto?'Raus: '+['a','b'].filter(w=>r[w]===0).map(w=>esc(nm(w))).join(' und ')+' will das gerade nicht':r.none?'Noch von niemandem bewertet':why(r)}</small></li>`).join(''):'<li>Noch keine Gerichte.</li>');
+ put($('rank'),c.rows.length?[...c.ok,...c.rows.filter(r=>r.score===null)].map(r=>`<li><b>${esc(r.name)}</b><span class="n">${r.score??'–'}</span>${r.score!==null?`<div class="bar"><i style="width:${Math.max(0,r.score)/16*100}%"></i></div>`:''}<small>${r.veto?'Raus: '+['a','b'].filter(w=>r[w]===0).map(w=>esc(nm(w))).join(' und ')+' will das gerade nicht':r.none?'Noch von niemandem bewertet':why(r)}</small></li>`).join(''):'<li>Noch keine Gerichte.</li>');
  $('lh').textContent='Worauf hast du Lust, '+nm(who)+'?';
  const o=who==='a'?'b':'a';
- put($('dishes'),c.rows.length?[...c.rows].sort((x,y)=>x.name.localeCompare(y.name,'de')).map(r=>`<li class="d"><div><b>${esc(r.name)}</b><button type="button" class="plain" data-edit="${esc(r.id)}" data-k="e${esc(r.id)}" aria-label="${esc(r.name)} bearbeiten">Bearbeiten</button></div><div class="heat" role="group" aria-label="Deine Lust auf ${esc(r.name)}">${[0,1,2,3,4,5].map(v=>`<button type="button" data-r="${esc(r.id)}" data-v="${v}" data-k="${esc(r.id)}-${v}" aria-pressed="${r[who]===v}" class="${r[who]===0&&v===0?'no':r[who]>0&&v>0&&v<=r[who]?'on':''}">${v}</button>`).join('')}</div><p>${esc(nm(o))}: ${r[o]??'noch nichts angegeben'}. ${r.last<0?'':'Eins der letzten 3: '+POS[r.last]+'.'}</p></li>`).join(''):'<li class="d">Noch keine Gerichte. Tragt oben euer erstes ein.</li>');
+ put($('dishes'),c.rows.length?[...c.rows].sort((x,y)=>x.name.localeCompare(y.name,'de')).map(r=>`<li class="d"><div><b>${esc(r.name)}</b><button type="button" class="plain" data-edit="${esc(r.id)}" data-k="e${esc(r.id)}" aria-label="${esc(r.name)} bearbeiten">Bearbeiten</button></div><div class="heat" role="group" aria-label="Deine Lust auf ${esc(r.name)}">${[0,1,2,3,4,5,6,7,8].map(v=>`<button type="button" data-r="${esc(r.id)}" data-v="${v}" data-k="${esc(r.id)}-${v}" aria-pressed="${r[who]===v}" class="${r[who]===0&&v===0?'no':r[who]>0&&v>0&&v<=r[who]?'on':''}">${v}</button>`).join('')}</div><p>${esc(nm(o))}: ${r[o]??'noch nichts angegeben'}. ${r.last<0?'':'Eins der letzten 3: '+POS[r.last]+'.'}</p></li>`).join(''):'<li class="d">Noch keine Gerichte. Tragt oben euer erstes ein.</li>');
  $('clear').hidden=!S.dishes.some(d=>rate(d.id,who)!=null);
  const cur=$('md').value;put($('md'),'<option value="">Auswählen</option>'+[...S.dishes].sort((x,y)=>x.name.localeCompare(y.name,'de')).map(d=>`<option value="${esc(d.id)}">${esc(d.name)}</option>`).join(''));if(S.dishes.some(d=>d.id===cur))$('md').value=cur;
- const rec=recent();put($('meals'),rec.length?rec.map((m,i)=>`<li><span><b>${i+1}. ${esc(S.dishes.find(x=>x.id===m.dish)?.name||m.name)}</b><br><span class="soft">${POS[i][0].toUpperCase()+POS[i].slice(1)}, ${PEN[i]} Punkte Abzug</span></span><button type="button" class="plain" data-md="${esc(m.id)}" aria-label="Eintrag löschen">Löschen</button></li>`).join(''):'<li>Noch nichts eingetragen.</li>');
+ const rec=recent();put($('meals'),rec.length?rec.map((m,i)=>`<li><span><b>${i+1}. ${esc(S.dishes.find(x=>x.id===m.dish)?.name||m.name)}</b><br><span class="soft">${POS[i][0].toUpperCase()+POS[i].slice(1)}, ${pts(PEN[i])} Abzug</span></span><button type="button" class="plain" data-md="${esc(m.id)}" aria-label="Eintrag löschen">Löschen</button></li>`).join(''):'<li>Noch nichts eingetragen.</li>');
 }
 function hero(c){
  const H=$('hero'),miss=c.rows.filter(r=>r[who]==null).length,om=c.rows.filter(r=>r[who==='a'?'b':'a']==null).length;
@@ -195,7 +197,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.tab||d.tab2)go(d.tab||d.tab2);
  else if(d.who){who=d.who;try{localStorage.setItem('kochen-who',who)}catch(x){}go('lust')}
  else if(b.id==='who'){who=null;render();scrollTo(0,0)}
- else if(d.r){const p=d.r+'_'+who,v=+d.v;if(S.ratings[p]!==v)save(()=>set('ratings/'+p,{dish:d.r,who,v}))}
+ else if(d.r){const p=d.r+'_'+who,v=+d.v;if(S.ratings[p]!==v)save(()=>set('ratings/'+p,{dish:d.r,who,v,max:8}))}
  else if(d.cook)cook(d.cook);
  else if(d.pick)save(()=>set('state/pick',{id:d.pick,key:calc().key,via:'wahl'}));
  else if('unpick'in d)save(()=>del('state/pick'));
@@ -203,9 +205,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.md){const m=S.meals.find(x=>x.id===d.md);if(m){const{id,...r}=m;save(()=>del('meals/'+id),'Eintrag gelöscht.',()=>set('meals/'+id,r))}}
  else if(d.edit){editing=d.edit;$('en').value=S.dishes.find(x=>x.id===editing)?.name||'';$('dlg').showModal()}
  else if(b.id==='ex')$('dlg').close();
- else if(b.id==='edel'){const x=S.dishes.find(y=>y.id===editing);$('dlg').close();if(!x)return;const{id,...r}=x,rs=['a','b'].filter(w=>rate(id,w)!=null).map(w=>[id+'_'+w,{dish:id,who:w,v:rate(id,w)}]);
+ else if(b.id==='edel'){const x=S.dishes.find(y=>y.id===editing);$('dlg').close();if(!x)return;const{id,...r}=x,rs=['a','b'].filter(w=>rate(id,w)!=null).map(w=>[id+'_'+w,{dish:id,who:w,v:rate(id,w),max:8}]);
   save(async()=>{await del('dishes/'+id);for(const[k]of rs)await del('ratings/'+k)},x.name+' gelöscht.',async()=>{await set('dishes/'+id,r);for(const[k,v]of rs)await set('ratings/'+k,v)})}
- else if(b.id==='clear'){const w=who,rs=S.dishes.filter(x=>rate(x.id,w)!=null).map(x=>[x.id+'_'+w,{dish:x.id,who:w,v:rate(x.id,w)}]);
+ else if(b.id==='clear'){const w=who,rs=S.dishes.filter(x=>rate(x.id,w)!=null).map(x=>[x.id+'_'+w,{dish:x.id,who:w,v:rate(x.id,w),max:8}]);
   save(()=>Promise.all(rs.map(([k])=>del('ratings/'+k))),'Deine Angaben sind geleert.',()=>Promise.all(rs.map(([k,v])=>set('ratings/'+k,v))))}
  else if(b.id==='edit'){setupOpen=true;setDirty=false;names();render();scrollTo(0,0)}
  else if(b.id==='setx'){setupOpen=false;setDirty=false;render()}
@@ -247,7 +249,7 @@ function start(){
  const sub=(k,ref,f)=>ref.onSnapshot(s=>{f(s);if(!s.metadata.fromCache)got[k]=1;if(need.every(x=>got[x])){clearTimeout(timer);ready=true}if(k==='names')names();render()});
  const all=s=>s.docs.map(d=>({...d.data(),id:d.id}));
  sub('dishes',db.collection('dishes'),s=>S.dishes=all(s).map(d=>({...d,name:String(d.name||'')})));
- sub('ratings',db.collection('ratings'),s=>S.ratings=Object.fromEntries(s.docs.map(d=>[d.id,Number(d.data().v)])));
+ sub('ratings',db.collection('ratings'),s=>S.ratings=Object.fromEntries(s.docs.map(d=>[d.id,points(d.data())])));
  sub('meals',db.collection('meals').orderBy('date','desc').limit(200),s=>S.meals=all(s));
  sub('names',db.doc('state/names'),s=>S.names=s.exists?s.data():null);
  sub('pick',db.doc('state/pick'),s=>S.pick=s.exists?s.data():null);
