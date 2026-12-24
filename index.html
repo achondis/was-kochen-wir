@@ -72,7 +72,6 @@ header .w{padding-top:16px}header .top{padding-bottom:14px}
  <h3>Wer isst mit?</h3>
  <label>Person 1<input id="na" maxlength="20" autocomplete="off" required></label>
  <label>Person 2<input id="nb" maxlength="20" autocomplete="off" required></label>
- <label>Wie lange soll ein Gericht nach dem Kochen Abzug bekommen?<select id="pause"><option value="7">7 Tage</option><option value="14" selected>14 Tage</option><option value="21">21 Tage</option><option value="30">30 Tage</option></select></label>
  <div class="row"><button class="go">Speichern</button><button type="button" id="setx" class="plain" hidden>Abbrechen</button></div>
 </form></section>
 
@@ -84,7 +83,7 @@ header .w{padding-top:16px}header .top{padding-bottom:14px}
 .bar{grid-column:1/-1;height:10px;border-radius:5px;background:var(--fill);overflow:hidden}.bar i{display:block;height:100%;background:var(--red);border-radius:5px}
 .rank small{grid-column:1/-1;font-size:14px;color:var(--soft)}
 </style>
-<section class="w" id="t-heute" hidden><h3>Rangliste</h3><p class="soft">Lust von euch beiden zusammen, minus Abzug, wenn es das erst kürzlich gab.</p><ul class="rank" id="rank"></ul></section>
+<section class="w" id="t-heute" hidden><h3>Rangliste</h3><p class="soft">Lust von euch beiden zusammen, minus Abzug für die letzten 3 Gerichte (6, 4 und 2 Punkte).</p><ul class="rank" id="rank"></ul></section>
 
 <style>
 #fadd{display:flex;gap:8px;margin:14px 0 6px}#fadd button{flex:none}
@@ -99,11 +98,11 @@ header .w{padding-top:16px}header .top{padding-bottom:14px}
  <form id="fadd"><input id="dn" maxlength="60" placeholder="Neues Gericht" aria-label="Neues Gericht" autocomplete="off"><button class="go">Hinzufügen</button></form>
  <ul id="dishes"></ul><button id="clear" class="plain" type="button">Meine Angaben leeren</button></section>
 
-<style>#fmeal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}#fmeal button{grid-column:1/-1}
+<style>#fmeal{display:grid;gap:10px;margin:14px 0}#fmeal button{grid-column:1/-1}
 #meals li{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:2px solid var(--line);padding:6px 0}#meals b{overflow-wrap:anywhere}</style>
-<section class="w" id="t-verlauf" hidden><h3>Was gab es zuletzt?</h3>
- <form id="fmeal"><label>Gericht<select id="md" required></select></label><label>Datum (leer = heute)<input id="mt" type="date"></label><button class="go">Als gekocht eintragen</button></form>
- <ul id="meals"></ul><button id="edit" class="plain" type="button">Namen und Abzug ändern</button>
+<section class="w" id="t-verlauf" hidden><h3>Eure letzten 3 Gerichte</h3><p class="soft">Was ihr eintragt, rückt auf Platz 1. Das älteste fällt raus.</p>
+ <form id="fmeal"><label>Gericht<select id="md" required></select></label><button class="go">Als gekocht eintragen</button></form>
+ <ul id="meals"></ul><button id="edit" class="plain" type="button">Namen ändern</button>
  <div style="margin-top:22px;background:var(--fill);border-radius:16px;padding:18px;display:grid;gap:10px"><h3>Mitbewohner einladen</h3><p>Schick ihm den Link. Er braucht kein Konto. Wer den Link hat, kann alles sehen und ändern.</p><div class="row"><button type="button" class="go" id="inv">Link teilen</button></div></div></section>
 
 <style>
@@ -122,24 +121,24 @@ dialog{background:var(--bg);color:var(--ink);border:0;border-radius:18px;padding
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const S={dishes:[],ratings:{},meals:[],names:null,pick:null},got={},MAXP=6;
+const S={dishes:[],ratings:{},meals:[],names:null,pick:null},got={};
 let db=null,who=null,tab='heute',editing=null,setupOpen=false,ready=false,spin=false,msg='',undo=null,tt,busy=false,setDirty=false;
 try{who=localStorage.getItem('kochen-who')}catch(e){}
 const day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const ago=s=>{const[y,m,d]=String(s).split('-').map(Number),n=new Date();return Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(y,m-1,d))/864e5)};
-const agoT=n=>n<=0?'heute':n===1?'gestern':`vor ${n} Tagen`;
+const PEN=[6,4,2],POS=['zuletzt gekocht','vorletztes Gericht','vorvorletztes Gericht'];
 const nm=w=>S.names?.[w]||(w==='a'?'Person 1':'Person 2'),rate=(id,w)=>S.ratings[id+'_'+w],pts=n=>n===1?'1 Punkt':n+' Punkte';
 
+// Die letzten 3 verschiedenen Gerichte, neuestes zuerst
+const recent=()=>S.meals.filter((m,i)=>S.meals.findIndex(x=>x.dish===m.dish)===i).slice(0,3);
 function calc(){
- const pause=S.names?.pause||14,rows=S.dishes.map(d=>{
-  const a=rate(d.id,'a'),b=rate(d.id,'b'),ms=S.meals.filter(m=>m.dish===d.id).map(m=>ago(m.date)),last=ms.length?Math.max(0,Math.min(...ms)):null;
-  const pen=last===null||last>=pause?0:Math.ceil(MAXP*(1-last/pause));
-  const full=a!=null&&b!=null,veto=a===0||b===0;
-  return{...d,a,b,last,pen,full,veto,score:full&&!veto?a+b-pen:null}});
+ const rec=recent(),rows=S.dishes.map(d=>{
+  const a=rate(d.id,'a'),b=rate(d.id,'b'),last=rec.findIndex(m=>m.dish===d.id),pen=PEN[last]||0;
+  const none=a==null&&b==null,veto=a===0||b===0;
+  return{...d,a,b,last,pen,none,veto,score:none||veto?null:(a??0)+(b??0)-pen}});
  const ok=rows.filter(r=>r.score!==null).sort((x,y)=>y.score-x.score||x.name.localeCompare(y.name,'de'));
- const top=ok.filter(r=>r.score===ok[0].score),key=top.map(r=>r.id).sort().join(',')+'|'+(ok[0]?.score??'')+'|'+day();
+ const top=ok.filter(r=>r.score===ok[0].score),key=top.map(r=>r.id).sort().join(',')+'|'+(ok[0]?.score??'');
  return{rows,ok,top,key}}
-const why=r=>`${esc(nm('a'))} ${r.a??'?'} + ${esc(nm('b'))} ${r.b??'?'}${r.pen?` − ${r.pen} (${agoT(r.last)} gekocht)`:''}`;
+const why=r=>{const m=['a','b'].filter(w=>r[w]==null);return['a','b'].filter(w=>r[w]!=null).map(w=>`${esc(nm(w))} ${r[w]}`).join(' + ')+(r.pen?` − ${r.pen} (${POS[r.last]})`:'')+m.map(w=>`, ${esc(nm(w))} fehlt noch`).join('')};
 
 function put(el,h){if(el._h===h)return;const f=document.activeElement?.dataset?.k;el._h=h;el.innerHTML=h;if(f)el.querySelector(`[data-k="${CSS.escape(f)}"]`)?.focus()}
 function render(){
@@ -153,21 +152,20 @@ function render(){
  if(setup){put($('hero'),'<h2>Schluss mit „Was essen wir?“</h2><p>Tragt eure Namen ein, dann geht es los.</p>');return}
  if(ask){put($('hero'),`<h2>Hallo ${esc(nm('a'))} und ${esc(nm('b'))}</h2>`);put($('pickb'),['a','b'].map(w=>`<button class="go" type="button" data-who="${w}">${esc(nm(w))}</button>`).join(''));return}
  const c=calc();if(!spin)hero(c);
- put($('rank'),c.rows.length?[...c.ok,...c.rows.filter(r=>r.score===null)].map(r=>`<li><b>${esc(r.name)}</b><span class="n">${r.score??'–'}</span>${r.score!==null?`<div class="bar"><i style="width:${Math.max(0,r.score)*10}%"></i></div>`:''}<small>${r.veto?'Raus: '+['a','b'].filter(w=>r[w]===0).map(w=>esc(nm(w))).join(' und ')+' will das gerade nicht':!r.full?'Es fehlt noch: '+['a','b'].filter(w=>r[w]==null).map(w=>esc(nm(w))).join(' und '):why(r)}</small></li>`).join(''):'<li>Noch keine Gerichte.</li>');
+ put($('rank'),c.rows.length?[...c.ok,...c.rows.filter(r=>r.score===null)].map(r=>`<li><b>${esc(r.name)}</b><span class="n">${r.score??'–'}</span>${r.score!==null?`<div class="bar"><i style="width:${Math.max(0,r.score)*10}%"></i></div>`:''}<small>${r.veto?'Raus: '+['a','b'].filter(w=>r[w]===0).map(w=>esc(nm(w))).join(' und ')+' will das gerade nicht':r.none?'Noch von niemandem bewertet':why(r)}</small></li>`).join(''):'<li>Noch keine Gerichte.</li>');
  $('lh').textContent='Worauf hast du Lust, '+nm(who)+'?';
  const o=who==='a'?'b':'a';
- put($('dishes'),c.rows.length?[...c.rows].sort((x,y)=>x.name.localeCompare(y.name,'de')).map(r=>`<li class="d"><div><b>${esc(r.name)}</b><button type="button" class="plain" data-edit="${esc(r.id)}" data-k="e${esc(r.id)}" aria-label="${esc(r.name)} bearbeiten">Bearbeiten</button></div><div class="heat" role="group" aria-label="Deine Lust auf ${esc(r.name)}">${[0,1,2,3,4,5].map(v=>`<button type="button" data-r="${esc(r.id)}" data-v="${v}" data-k="${esc(r.id)}-${v}" aria-pressed="${r[who]===v}" class="${r[who]===0&&v===0?'no':r[who]>0&&v>0&&v<=r[who]?'on':''}">${v}</button>`).join('')}</div><p>${esc(nm(o))}: ${r[o]??'noch nichts angegeben'}. ${r.last===null?'Noch nicht gekocht.':'Zuletzt '+agoT(r.last)+'.'}</p></li>`).join(''):'<li class="d">Noch keine Gerichte. Tragt oben euer erstes ein.</li>');
+ put($('dishes'),c.rows.length?[...c.rows].sort((x,y)=>x.name.localeCompare(y.name,'de')).map(r=>`<li class="d"><div><b>${esc(r.name)}</b><button type="button" class="plain" data-edit="${esc(r.id)}" data-k="e${esc(r.id)}" aria-label="${esc(r.name)} bearbeiten">Bearbeiten</button></div><div class="heat" role="group" aria-label="Deine Lust auf ${esc(r.name)}">${[0,1,2,3,4,5].map(v=>`<button type="button" data-r="${esc(r.id)}" data-v="${v}" data-k="${esc(r.id)}-${v}" aria-pressed="${r[who]===v}" class="${r[who]===0&&v===0?'no':r[who]>0&&v>0&&v<=r[who]?'on':''}">${v}</button>`).join('')}</div><p>${esc(nm(o))}: ${r[o]??'noch nichts angegeben'}. ${r.last<0?'':'Eins der letzten 3: '+POS[r.last]+'.'}</p></li>`).join(''):'<li class="d">Noch keine Gerichte. Tragt oben euer erstes ein.</li>');
  $('clear').hidden=!S.dishes.some(d=>rate(d.id,who)!=null);
  const cur=$('md').value;put($('md'),'<option value="">Auswählen</option>'+[...S.dishes].sort((x,y)=>x.name.localeCompare(y.name,'de')).map(d=>`<option value="${esc(d.id)}">${esc(d.name)}</option>`).join(''));if(S.dishes.some(d=>d.id===cur))$('md').value=cur;
- $('mt').max=day();
- put($('meals'),S.meals.length?S.meals.map(m=>{const[y,mo,d]=String(m.date).split('-').map(Number);return`<li><span><b>${esc(S.dishes.find(x=>x.id===m.dish)?.name||m.name)}</b><br><span class="soft">${new Date(y,mo-1,d).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'long'})}, ${agoT(ago(m.date))}</span></span><button type="button" class="plain" data-md="${esc(m.id)}" aria-label="Eintrag löschen">Löschen</button></li>`}).join(''):'<li>Noch nichts eingetragen.</li>');
+ const rec=recent();put($('meals'),rec.length?rec.map((m,i)=>`<li><span><b>${i+1}. ${esc(S.dishes.find(x=>x.id===m.dish)?.name||m.name)}</b><br><span class="soft">${POS[i][0].toUpperCase()+POS[i].slice(1)}, ${PEN[i]} Punkte Abzug</span></span><button type="button" class="plain" data-md="${esc(m.id)}" aria-label="Eintrag löschen">Löschen</button></li>`).join(''):'<li>Noch nichts eingetragen.</li>');
 }
 function hero(c){
  const H=$('hero'),miss=c.rows.filter(r=>r[who]==null).length,om=c.rows.filter(r=>r[who==='a'?'b':'a']==null).length;
  const note=miss?`Bei ${miss} ${miss===1?'Gericht':'Gerichten'} fehlt noch deine Angabe.`:om?`${esc(nm(who==='a'?'b':'a'))} fehlt noch bei ${om} ${om===1?'Gericht':'Gerichten'}.`:'';
  const n=note?`<p>${note}</p>`:'',lust='<div class="row"><button type="button" class="go" data-tab2="lust">Lust angeben</button></div>';
  if(!c.rows.length)return put(H,'<h2>Was mögt ihr?</h2><p>Tragt ein paar Gerichte ein und sagt, wie viel Lust ihr darauf habt.</p><div class="row"><button type="button" class="go" data-tab2="lust">Gerichte eintragen</button></div>');
- if(!c.ok.length)return put(H,c.rows.every(r=>r.veto)?'<h2>Alles raus</h2><p>Bei jedem Gericht steht mindestens eine 0. Gebt eins frei oder tragt etwas Neues ein.</p>'+lust:`<h2>Fast so weit</h2><p>Ein Vorschlag kommt, sobald ihr beide dasselbe Gericht bewertet habt. ${note}</p>${lust}`);
+ if(!c.ok.length)return put(H,c.rows.every(r=>r.veto)?'<h2>Alles raus</h2><p>Bei jedem Gericht steht mindestens eine 0. Gebt eins frei oder tragt etwas Neues ein.</p>'+lust:`<h2>Fast so weit</h2><p>Ein Vorschlag kommt, sobald einer von euch auf ein Gericht Lust hat. ${note}</p>${lust}`);
  const p=S.pick&&S.pick.key===c.key&&c.top.find(r=>r.id===S.pick.id);
  if(c.top.length===1||p){const r=p||c.top[0];
   return put(H,`${p&&S.pick.via==='coin'?'<div class="coin"><i>Münze<br>sagt</i></div>':''}<p class="sum">${p?(S.pick.via==='coin'?'Die Münze hat entschieden':'Ihr habt euch entschieden'):'Als Nächstes gibt es'}</p><h2>${esc(r.name)}</h2><p>${pts(r.score)}: ${why(r)}</p>${n}<div class="row"><button type="button" class="go" data-cook="${esc(r.id)}">Heute gekocht</button>${p?'<button type="button" class="plain" data-unpick>Neu entscheiden</button>':''}</div>`)}
@@ -179,9 +177,10 @@ function run(path,f){const p=(q[path]||Promise.resolve()).then(()=>f(db.doc(path
 const set=(p,d)=>run(p,r=>r.set(d)),del=p=>run(p,r=>r.delete());
 async function save(f,ok,u){try{await f();if(ok)toast(ok,u);return true}catch(e){toast(e?.code==='regeln'||e?.code==='netz'?'Nicht gespeichert. '+(e.code==='netz'?'Prüf deine Internetverbindung.':texts.regeln):'Speichern hat nicht geklappt. Versuch es gleich noch einmal.');return false}}
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-async function cook(id,date){
+async function cook(id){
  if(busy)return;busy=true;const d=S.dishes.find(x=>x.id===id),m='meals/'+nid(),old=S.pick;
- if(d&&await save(async()=>{await set(m,{dish:id,name:d.name,date,at:Date.now()});if(old)await del('state/pick')},`${d.name} ist eingetragen. Guten Appetit!`,()=>del(m)))scrollTo(0,0);
+ const keep=recent().filter(x=>x.dish!==id).slice(0,2),out=S.meals.filter(x=>!keep.includes(x));
+ if(d&&await save(async()=>{await set(m,{dish:id,name:d.name,date:day(),at:Date.now()});for(const x of out)await del('meals/'+x.id);if(old)await del('state/pick')},`${d.name} ist eingetragen. Guten Appetit!`,async()=>{for(const{id:k,...x}of out)await set('meals/'+k,x);await del(m)}))scrollTo(0,0);
  busy=false}
 async function coin(){
  if(busy||spin)return;busy=true;const c=calc(),r=c.top[crypto.getRandomValues(new Uint32Array(1))[0]%c.top.length];
@@ -190,14 +189,14 @@ async function coin(){
  await new Promise(f=>setTimeout(f,matchMedia('(prefers-reduced-motion:reduce)').matches?200:1500))}
  spin=false;busy=false;render()}
 const go=t=>{tab=t;render();scrollTo(0,0)};
-function names(){if(S.names&&!setDirty){$('na').value=S.names.a;$('nb').value=S.names.b;$('pause').value=S.names.pause||14}}
+function names(){if(S.names&&!setDirty){$('na').value=S.names.a;$('nb').value=S.names.b}}
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.tab||d.tab2)go(d.tab||d.tab2);
  else if(d.who){who=d.who;try{localStorage.setItem('kochen-who',who)}catch(x){}go('lust')}
  else if(b.id==='who'){who=null;render();scrollTo(0,0)}
  else if(d.r){const p=d.r+'_'+who,v=+d.v;if(S.ratings[p]!==v)save(()=>set('ratings/'+p,{dish:d.r,who,v}))}
- else if(d.cook)cook(d.cook,day());
+ else if(d.cook)cook(d.cook);
  else if(d.pick)save(()=>set('state/pick',{id:d.pick,key:calc().key,via:'wahl'}));
  else if('unpick'in d)save(()=>del('state/pick'));
  else if('coin'in d)coin();
@@ -214,10 +213,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 });
 $('fset').addEventListener('input',()=>setDirty=true);
 $('fset').onsubmit=async e=>{e.preventDefault();const a=$('na').value.trim(),b=$('nb').value.trim();if(!a||!b)return toast('Bitte beide Namen eintragen.');
- if(await save(()=>set('state/names',{a,b,pause:+$('pause').value}))){setupOpen=false;setDirty=false;render();scrollTo(0,0)}};
+ if(await save(()=>set('state/names',{a,b}))){setupOpen=false;setDirty=false;render();scrollTo(0,0)}};
 $('fadd').onsubmit=async e=>{e.preventDefault();const n=$('dn').value.trim();if(!n)return;if(S.dishes.some(d=>d.name.toLowerCase()===n.toLowerCase()))return toast(n+' steht schon auf der Liste.');
  $('dn').value='';if(!await save(()=>set('dishes/'+nid(),{name:n}),n+' ist auf der Liste.')&&!$('dn').value)$('dn').value=n};
-$('fmeal').onsubmit=e=>{e.preventDefault();const t=$('mt').value||day();if(t>day())return toast('Das Datum liegt in der Zukunft.');cook($('md').value,t);$('fmeal').reset()};
+$('fmeal').onsubmit=e=>{e.preventDefault();cook($('md').value);$('fmeal').reset()};
 $('fedit').onsubmit=e=>{e.preventDefault();const n=$('en').value.trim(),id=editing;if(!n)return;if(S.dishes.some(d=>d.id!==id&&d.name.toLowerCase()===n.toLowerCase()))return toast(n+' steht schon auf der Liste.');$('dlg').close();save(()=>run('dishes/'+id,r=>r.update({name:n})))};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 
